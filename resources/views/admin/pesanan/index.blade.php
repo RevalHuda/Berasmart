@@ -7,5 +7,6 @@
     @include('dashboard.pesanan.index-content', [
         'indexRoute' => 'owner.pesanan.index',
         'detailRoute' => 'owner.pesanan.show',
+        'printRoute' => 'owner.pesanan.cetak',
     ])
 @endsection

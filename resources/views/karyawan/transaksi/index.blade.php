@@ -325,6 +325,7 @@
                             <th scope="col">Dibayar</th>
                             <th scope="col">Metode</th>
                             <th scope="col">Waktu</th>
+                            <th scope="col">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -339,10 +340,14 @@
                                 <td class="amount">Rp {{ number_format((float) $transaksi->uang_dibayar, 0, ',', '.') }}</td>
                                 <td><span class="payment-method">{{ $transaksi->metode_pembayaran }}</span></td>
                                 <td>{{ $transaksi->tanggal_transaksi?->format('d-m-Y H:i') ?? '-' }}</td>
+                                <td>
+                                    <a class="button" href="{{ route('karyawan.transaksi.cetak', $transaksi) }}"
+                                        aria-label="Cetak bukti transaksi {{ $transaksi->kode_transaksi }}">Cetak</a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="empty">Belum ada transaksi kasir untuk ditampilkan.</td>
+                                <td colspan="10" class="empty">Belum ada transaksi kasir untuk ditampilkan.</td>
                             </tr>
                         @endforelse
                     </tbody>

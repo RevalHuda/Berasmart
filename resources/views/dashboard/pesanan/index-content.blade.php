@@ -422,7 +422,10 @@
                                     </span>
                                 </td>
                                 <td>{{ $pesanan->payment_status ? ucwords(str_replace('_', ' ', $pesanan->payment_status)) : 'Belum dimulai' }}</td>
-                                <td><a class="orders-link" href="{{ route($detailRoute, $pesanan) }}">Detail</a></td>
+                                <td>
+                                    <a class="orders-link secondary" href="{{ route($detailRoute, $pesanan) }}">Detail</a>
+                                    <a class="orders-link" href="{{ route($printRoute, $pesanan) }}">Cetak</a>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

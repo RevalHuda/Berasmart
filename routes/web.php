@@ -47,6 +47,10 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/owner/pesanan', [PesananDashboardController::class, 'ownerIndex'])
         ->name('owner.pesanan.index');
 
+    Route::get('/owner/pesanan/{pesanan}/cetak', [PesananDashboardController::class, 'ownerCetak'])
+        ->whereNumber('pesanan')
+        ->name('owner.pesanan.cetak');
+
     Route::get('/owner/pesanan/{pesanan}', [PesananDashboardController::class, 'ownerShow'])
         ->whereNumber('pesanan')
         ->name('owner.pesanan.show');
@@ -93,6 +97,10 @@ Route::middleware(AdminMiddleware::class)->group(function () {
 
     Route::post('/transaksi', [TransaksiPenjualanController::class, 'store'])
         ->name('transaksi.store');
+
+    Route::get('/transaksi/{transaksi}/cetak', [TransaksiPenjualanController::class, 'cetak'])
+        ->whereNumber('transaksi')
+        ->name('transaksi.cetak');
 
     // Laporan penjualan
     Route::get('/laporan-penjualan', [
@@ -143,6 +151,10 @@ Route::middleware(KaryawanTokoMiddleware::class)->group(function () {
     Route::get('/karyawan/pesanan', [PesananDashboardController::class, 'karyawanIndex'])
         ->name('karyawan.pesanan.index');
 
+    Route::get('/karyawan/pesanan/{pesanan}/cetak', [PesananDashboardController::class, 'karyawanCetak'])
+        ->whereNumber('pesanan')
+        ->name('karyawan.pesanan.cetak');
+
     Route::get('/karyawan/pesanan/{pesanan}', [PesananDashboardController::class, 'karyawanShow'])
         ->whereNumber('pesanan')
         ->name('karyawan.pesanan.show');
@@ -166,6 +178,11 @@ Route::middleware(KaryawanTokoMiddleware::class)->group(function () {
         TransaksiPenjualanController::class,
         'karyawanStore',
     ])->name('karyawan.transaksi.store');
+
+    Route::get('/karyawan/transaksi/{transaksi}/cetak', [
+        TransaksiPenjualanController::class,
+        'karyawanCetak',
+    ])->whereNumber('transaksi')->name('karyawan.transaksi.cetak');
 
     Route::get('/karyawan/produk', [
         ProdukController::class,

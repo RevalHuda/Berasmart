@@ -651,6 +651,7 @@
                                         <th scope="col">Total</th>
                                         <th scope="col">Pembayaran</th>
                                         <th scope="col">Metode</th>
+                                        <th scope="col">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -672,6 +673,10 @@
                                                 </span>
                                             </td>
                                             <td><span class="payment-method">{{ $transaksi->metode_pembayaran }}</span></td>
+                                            <td>
+                                                <a class="button" href="{{ route('transaksi.cetak', $transaksi) }}"
+                                                    aria-label="Cetak bukti transaksi {{ $transaksi->kode_transaksi }}">Cetak</a>
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>

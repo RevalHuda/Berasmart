@@ -8,5 +8,6 @@
     @include('dashboard.pesanan.index-content', [
         'indexRoute' => 'karyawan.pesanan.index',
         'detailRoute' => 'karyawan.pesanan.show',
+        'printRoute' => 'karyawan.pesanan.cetak',
     ])
 @endsection

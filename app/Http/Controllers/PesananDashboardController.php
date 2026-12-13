@@ -32,6 +32,14 @@ class PesananDashboardController extends Controller
         );
     }
 
+    public function ownerCetak(Pesanan $pesanan): View
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $user->isOwner(), 403);
+
+        return $this->receipt($pesanan, 'owner.pesanan.index');
+    }
+
     public function karyawanIndex(Request $request): View
     {
         abort_unless(Auth::check() && Auth::user()->isKaryawanToko(), 403);
@@ -51,6 +59,24 @@ class PesananDashboardController extends Controller
             $whatsAppLinks,
             $user,
         );
+    }
+
+    public function karyawanCetak(Pesanan $pesanan): View
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $user->isKaryawanToko(), 403);
+
+        return $this->receipt($pesanan, 'karyawan.pesanan.index');
+    }
+
+    private function receipt(Pesanan $pesanan, string $indexRoute): View
+    {
+        $pesanan->load([
+            'pelanggan:id,name',
+            'items:id,pesanan_id,nama_produk,berat_kg,jumlah,harga_satuan,subtotal',
+        ]);
+
+        return view('pesanan.cetak-online', compact('pesanan', 'indexRoute'));
     }
 
     private function index(Request $request, string $view, string $detailRoute): View

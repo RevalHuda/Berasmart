@@ -338,6 +338,133 @@ class PesananDashboardControllerTest extends TestCase
             ->assertRedirect(route('karyawan.login'));
     }
 
+    public function test_owner_can_print_only_the_selected_online_order_from_the_order_list(): void
+    {
+        $owner = $this->owner();
+        $customer = $this->customer(['name' => 'Pelanggan Bukti Online']);
+        $order = $this->order($customer, [
+            'kode_pesanan' => 'ORD-ONLINE-OWNER-001',
+            'total_harga' => '125000.00',
+            'status' => 'dibayar',
+            'payment_status' => 'settlement',
+            'payment_type' => 'bank_transfer',
+            'alamat_pengiriman' => 'Jalan Mawar nomor 4',
+            'jarak_pengiriman_meter' => '18057.40',
+        ]);
+        $this->item($order, $this->product(), [
+            'nama_produk' => 'Beras Pandan Wangi',
+            'berat_kg' => 5,
+            'jumlah' => 2,
+            'harga_satuan' => '50000.00',
+            'subtotal' => '100000.00',
+        ]);
+        $this->item($order, $this->product(), [
+            'nama_produk' => 'Beras Rojolele',
+            'berat_kg' => 5,
+            'jumlah' => 1,
+            'harga_satuan' => '25000.00',
+            'subtotal' => '25000.00',
+        ]);
+        $otherOrder = $this->order($this->customer(), [
+            'kode_pesanan' => 'ORD-ONLINE-OTHER-002',
+        ]);
+        $this->item($otherOrder, $this->product(), [
+            'nama_produk' => 'Produk Pesanan Lain',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('owner.pesanan.index'))
+            ->assertOk()
+            ->assertSee(route('owner.pesanan.cetak', $order), false);
+
+        $this->get(route('owner.pesanan.cetak', $order))
+            ->assertOk()
+            ->assertSee('Grosir Beras Bu Nina')
+            ->assertSee('BUKTI PEMBELIAN ONLINE')
+            ->assertSee('ORD-ONLINE-OWNER-001')
+            ->assertSee('Pelanggan Bukti Online')
+            ->assertSee('Jalan Mawar nomor 4')
+            ->assertSee('18,06 km')
+            ->assertSee('Beras Pandan Wangi')
+            ->assertSee('Beras Rojolele')
+            ->assertSee('5 kg/kemasan')
+            ->assertSee('2 kemasan')
+            ->assertSee('Rp 50.000,00')
+            ->assertSee('Rp 100.000,00')
+            ->assertSee('Rp 125.000,00')
+            ->assertSee('BANK TRANSFER')
+            ->assertSee('Settlement')
+            ->assertSee('Dibayar')
+            ->assertSee('onclick="window.print()"', false)
+            ->assertDontSee('ORD-ONLINE-OTHER-002')
+            ->assertDontSee('Produk Pesanan Lain');
+    }
+
+    public function test_employee_can_see_print_action_and_print_online_order(): void
+    {
+        $employee = $this->employee();
+        $order = $this->order($this->customer(), [
+            'kode_pesanan' => 'ORD-ONLINE-EMPLOYEE-001',
+            'payment_status' => 'pending',
+        ]);
+        $this->item($order, $this->product(), [
+            'nama_produk' => 'Beras Cianjur',
+            'berat_kg' => 10,
+            'jumlah' => 2,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('karyawan.pesanan.index'))
+            ->assertOk()
+            ->assertSee(route('karyawan.pesanan.cetak', $order), false);
+
+        $this->get(route('karyawan.pesanan.cetak', $order))
+            ->assertOk()
+            ->assertSee('ORD-ONLINE-EMPLOYEE-001')
+            ->assertSee('Beras Cianjur')
+            ->assertSee('10 kg/kemasan')
+            ->assertSee('Pending');
+    }
+
+    public function test_customer_cannot_open_owner_or_employee_online_receipts(): void
+    {
+        $customer = $this->customer();
+        $order = $this->order($this->customer());
+
+        $this->actingAs($customer)
+            ->get(route('owner.pesanan.cetak', $order))
+            ->assertRedirect(route('pelanggan.dashboard'));
+
+        $this->get(route('karyawan.pesanan.cetak', $order))
+            ->assertRedirect(route('pelanggan.dashboard'));
+    }
+
+    public function test_owner_and_employee_cannot_open_each_others_online_receipt_routes(): void
+    {
+        $owner = $this->owner();
+        $employee = $this->employee();
+        $order = $this->order($this->customer());
+
+        $this->actingAs($employee)
+            ->get(route('owner.pesanan.cetak', $order))
+            ->assertRedirect(route('karyawan.dashboard'));
+
+        $this->actingAs($owner)
+            ->get(route('karyawan.pesanan.cetak', $order))
+            ->assertRedirect(route('owner.dashboard'));
+    }
+
+    public function test_guest_cannot_open_owner_or_employee_online_receipts(): void
+    {
+        $order = $this->order($this->customer());
+
+        $this->get(route('owner.pesanan.cetak', $order))
+            ->assertRedirect(route('admin.login'));
+
+        $this->get(route('karyawan.pesanan.cetak', $order))
+            ->assertRedirect(route('karyawan.login'));
+    }
+
     private function owner(): User
     {
         return User::factory()->create(['role' => User::ROLE_OWNER]);

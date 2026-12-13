@@ -6,6 +6,8 @@ use App\Models\PergerakanStok;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\TransaksiPenjualan;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +50,8 @@ class TransaksiPenjualanController extends Controller
 
     public function karyawanIndex()
     {
-        abort_unless(Auth::check() && Auth::user()->isKaryawanToko(), 403);
+        $user = Auth::user();
+        abort_unless(Auth::check() && $user instanceof User && $user->isKaryawanToko(), 403);
 
         $transaksis = TransaksiPenjualan::with('produk')
             ->orderByDesc('tanggal_transaksi')
@@ -90,7 +93,8 @@ class TransaksiPenjualanController extends Controller
 
     public function karyawanCreate()
     {
-        abort_unless(Auth::check() && Auth::user()->isKaryawanToko(), 403);
+        $user = Auth::user();
+        abort_unless(Auth::check() && $user instanceof User && $user->isKaryawanToko(), 403);
 
         $produks = Produk::where('stok', '>', 0)
             ->orderBy('nama_produk')
@@ -106,9 +110,30 @@ class TransaksiPenjualanController extends Controller
 
     public function karyawanStore(Request $request)
     {
-        abort_unless(Auth::check() && Auth::user()->isKaryawanToko(), 403);
+        $user = Auth::user();
+        abort_unless(Auth::check() && $user instanceof User && $user->isKaryawanToko(), 403);
 
         return $this->saveTransaction($request, 'karyawan.transaksi.index');
+    }
+
+    public function cetak(TransaksiPenjualan $transaksi): View
+    {
+        return $this->receipt($transaksi);
+    }
+
+    public function karyawanCetak(TransaksiPenjualan $transaksi): View
+    {
+        $user = Auth::user();
+        abort_unless(Auth::check() && $user instanceof User && $user->isKaryawanToko(), 403);
+
+        return $this->receipt($transaksi);
+    }
+
+    private function receipt(TransaksiPenjualan $transaksi): View
+    {
+        return view('transaksi.cetak', [
+            'transaksi' => $transaksi->load('produk'),
+        ]);
     }
 
     private function saveTransaction(Request $request, string $redirectRoute)
